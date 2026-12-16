@@ -2,40 +2,41 @@
 
 강의안을 넣으면 AI가 그 내용에 맞는 객관식 문제와 해설을 만듭니다. 문제를 바로 풀고, 틀린 문제는 오답 노트에서 다시 풀 수 있습니다. 화면 메뉴는 **대시보드**와 **오답 노트**만 둡니다.
 
-## GitHub Pages
+## 서비스 구성
 
-사이트는 정적 GitHub Pages로 제공됩니다. 문제 생성 AI의 비밀 키를 보호하기 위해 `worker/` 안의 작은 API 서버가 별도로 필요합니다.
+- 학습 화면은 공개 GitHub Pages에서 제공됩니다.
+- `api/generate.js`는 같은 GitHub 저장소를 Vercel에 연결해 실행하는 서버 기능입니다.
+- OpenAI API 키는 Vercel 환경 변수에만 저장합니다. `config.js`나 GitHub에 API 키를 입력하지 마세요.
 
-## AI 연결 설정
+## AI 문제 생성 연결하기
 
-### 1. OpenAI API 키 만들기
+### 1. OpenAI API 키 준비
 
-OpenAI API 플랫폼에서 API 키를 만들고 API 결제를 설정합니다. ChatGPT 구독과 API 결제는 별도이며, API 사용량에 따라 비용이 생깁니다. 생성기는 비용을 낮추기 위해 `gpt-6-luna`를 사용합니다.
+OpenAI API 플랫폼에서 API 키를 만들고 API 결제를 설정합니다. ChatGPT 구독과 API 결제는 별도이며, API 사용량에 따라 비용이 발생합니다. 생성기는 `gpt-6-luna`를 사용합니다.
 
-### 2. Cloudflare Worker 배포
+### 2. Vercel에 저장소 연결
 
-컴퓨터에 Node.js를 설치한 뒤 PowerShell에서 저장소 폴더의 `worker` 안으로 이동하고 다음을 실행합니다.
+1. Vercel에 가입하거나 로그인합니다.
+2. **Add New → Project**에서 GitHub 저장소 `seominkyu4025-dev/moa-study-bank`를 가져옵니다.
+3. 저장소 루트 폴더를 프로젝트로 선택하고, 빌드 설정은 기본값으로 둔 채 배포합니다. 이 저장소의 `api/` 폴더는 Vercel Function으로 배포됩니다.
+4. 프로젝트 **Settings → Environment Variables**에서 다음 두 값을 추가합니다.
 
-```powershell
-npm install --global wrangler
-wrangler login
-wrangler secret put OPENAI_API_KEY
-wrangler deploy
-```
+| 이름 | 값 |
+| --- | --- |
+| `OPENAI_API_KEY` | OpenAI에서 발급한 비밀 키 |
+| `ALLOWED_ORIGIN` | `https://seominkyu4025-dev.github.io` |
 
-`wrangler secret put`이 키를 물으면 API 키를 입력합니다. 키는 GitHub 저장소나 `config.js`에 넣지 마세요. Worker는 분당 IP당 6번 요청으로 제한됩니다.
+환경 변수를 저장한 뒤 Vercel에서 다시 배포합니다. Vercel 프로젝트 주소가 `https://내-프로젝트.vercel.app`이면 API 주소는 `https://내-프로젝트.vercel.app/api/generate`입니다.
 
-배포가 끝나면 Cloudflare가 `https://moa-study-bank-ai.<계정>.workers.dev` 형태의 주소를 보여줍니다.
+### 3. GitHub Pages 화면과 연결
 
-### 3. 사이트와 Worker 연결
-
-`config.js`의 빈 주소를 배포된 Worker 주소로 바꿉니다.
+`config.js`의 `YOUR-VERCEL-PROJECT`를 실제 Vercel 프로젝트 이름으로 바꿉니다. 예를 들어 주소가 `https://moa-study-bank.vercel.app`이면 다음과 같이 설정합니다.
 
 ```js
-window.MOA_AI_ENDPOINT = 'https://moa-study-bank-ai.<계정>.workers.dev';
+window.MOA_AI_ENDPOINT = 'https://moa-study-bank.vercel.app/api';
 ```
 
-변경한 `config.js`를 GitHub `main` 브랜치에 올리면 Pages가 갱신됩니다.
+변경한 `config.js`를 GitHub `main` 브랜치에 올리면 Pages 화면에서 AI 문제 생성 기능을 사용할 수 있습니다.
 
 ## 사용 흐름
 
@@ -45,11 +46,11 @@ window.MOA_AI_ENDPOINT = 'https://moa-study-bank-ai.<계정>.workers.dev';
 4. 생성된 문제를 확인하고 **저장하고 문제 풀러 가기**를 누릅니다.
 5. 틀린 문제는 자동으로 오답 노트에 저장됩니다.
 
-강의안 파일은 브라우저에서 텍스트로 읽은 뒤 문제 생성을 위해 Worker와 OpenAI API로 전송됩니다. 스캔 이미지 PDF는 OCR이 없으면 읽지 못합니다. 문제 수는 5, 10, 15, 20개 중에서 고를 수 있습니다.
+강의안 텍스트는 문제 생성을 위해 Vercel 서버를 거쳐 OpenAI API로 전송됩니다. 스캔 이미지 PDF는 OCR이 없으면 읽지 못합니다. 문제 수는 5, 10, 15, 20개 중에서 고를 수 있습니다.
 
 ## 학습 기록
 
-문제, 과목별 공부 서랍, 오답, 풀이 통계는 브라우저의 `localStorage`에 저장됩니다. 친구와 링크를 공유해도 친구의 기록과 내 기록은 합쳐지지 않습니다. 문제 콘텐츠를 서버에 함께 보관하려면 별도 데이터베이스와 계정 기능을 추가해야 합니다.
+문제, 과목별 공부 서랍, 오답, 풀이 통계는 각 브라우저의 `localStorage`에 저장됩니다. 친구와 링크를 공유해도 각자의 기록은 합쳐지지 않습니다.
 
 ## 키보드
 
