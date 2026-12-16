@@ -267,7 +267,7 @@
     const files = [...$('#lecture-file').files];
     const typed = $('#lecture-text').value.trim();
     const endpoint = String(window.MOA_AI_ENDPOINT || '').trim().replace(/\/+$/, '');
-    if (!endpoint) { alert('AI 연결을 아직 마무리하지 않았어요. Worker 주소를 먼저 설정해야 해요.'); return; }
+    if (!endpoint) { alert('AI 연결을 아직 마무리하지 않았어요. Vercel API 주소를 먼저 설정해야 해요.'); return; }
     button.disabled = true; button.textContent = '강의안을 읽고 문제를 만들고 있어요…';
     try {
       const parts = [];
