@@ -262,74 +262,15 @@
     $('#generation-summary').textContent = `문제 ${generatedDrafts.length}개가 생성됐어요!`;
   }
 
-  function buildLocalQuestions(notes, count, category, drawer) {
-    const cleaned = notes
-      .replace(/\r/g, '\n')
-      .replace(/\n{2,}/g, '\n')
-      .replace(/(?:^|\n)\s*(?:[-*•]|\d+[.)])\s*/g, '\n')
-      .replace(/[ \t]+/g, ' ')
-      .trim();
-    const sentences = cleaned.split(/(?<=[.!?。！？])\s+|\n+/)
-      .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
-      .filter(line => line.length >= 14 && line.length <= 500);
-
-    const ignored = new Set(['이것', '그것', '저것', '이는', '이것은', '그것은', '예시', '예를 들어', '참고']);
-    const facts = [];
-    for (const sentence of sentences) {
-      let term = '';
-      let description = '';
-      const korean = sentence.match(/^(.{2,45}?)(은|는|이란|란)\s*(.{8,})$/);
-      const english = sentence.match(/^([A-Za-z][A-Za-z0-9 _-]{1,44}?)\s+(?:is|are|means|refers to)\s+(.{8,})$/i);
-      if (korean) {
-        term = korean[1].replace(/^[\s(\[「『]+|[\s)\]」』,:：]+$/g, '').trim();
-        description = korean[3].trim();
-      } else if (english) {
-        term = english[1].trim();
-        description = english[2].trim();
-      }
-      term = term.replace(/[.!?。！？]+$/, '').trim();
-      description = description.replace(/[.!?。！？]+$/, '').trim();
-      if (term.length < 2 || term.length > 45 || description.length < 8 || ignored.has(term)) continue;
-      if (facts.some(fact => fact.term.toLocaleLowerCase() === term.toLocaleLowerCase())) continue;
-      facts.push({ term, description });
-    }
-
-    if (facts.length < 4) {
-      throw new Error('개념과 설명을 구분할 수 있는 문장이 4개 이상 필요해요. “세포는 생명체의 기본 단위이다”처럼 개념과 설명이 함께 있는 강의안을 넣어주세요.');
-    }
-
-    const shuffled = [...facts].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, Math.min(count, shuffled.length)).map((fact, index, selectedFacts) => {
-      const distractors = shuffled
-        .filter(candidate => candidate.term.toLocaleLowerCase() !== fact.term.toLocaleLowerCase())
-        .slice(index % Math.max(1, shuffled.length - 1), index % Math.max(1, shuffled.length - 1) + 3)
-        .map(candidate => candidate.term);
-      while (distractors.length < 3) {
-        const fallback = shuffled.find(candidate => candidate.term !== fact.term && !distractors.includes(candidate.term));
-        if (!fallback) break;
-        distractors.push(fallback.term);
-      }
-      const options = [fact.term, ...distractors].sort(() => Math.random() - 0.5);
-      return {
-        id: `draft-${Date.now()}-${index}`,
-        category,
-        drawer,
-        question: `“${fact.description}”에 해당하는 개념은 무엇인가요?`,
-        options,
-        answer: options.indexOf(fact.term),
-        explanation: `${fact.term}: ${fact.description}`
-      };
-    });
-  }
-
   async function generateFromNotes() {
     const button = $('#generate-questions');
-    button.disabled = true;
-    button.textContent = '강의안에서 문제를 추출하고 있어요…';
+    const files = [...$('#lecture-file').files];
+    const typed = $('#lecture-text').value.trim();
+    const endpoint = String(window.MOA_AI_ENDPOINT || '').trim().replace(/\/+$/, '');
+    if (!endpoint || endpoint.includes('YOUR-VERCEL-PROJECT')) { alert('AI 서버 주소가 아직 연결되지 않았어요. README의 Vercel 설정을 먼저 마쳐야 해요.'); return; }
+    button.disabled = true; button.textContent = '강의안을 읽고 문제를 만들고 있어요…';
     try {
-      const files = [...$('#lecture-file').files];
       const parts = [];
-      const typed = $('#lecture-text').value.trim();
       if (typed) parts.push(typed);
       for (const file of files) parts.push(`[${file.name}]\n${await readLectureFile(file)}`);
       const notes = parts.join('\n\n').trim();
@@ -337,15 +278,24 @@
       if (notes.length > 50000) throw new Error('강의안이 너무 길어요. 파일을 나누거나 핵심 부분만 넣어주세요. (최대 5만 자)');
       const category = $('#lecture-category').value.trim() || (files[0]?.name.replace(/\.[^.]+$/, '') || '강의안 복습');
       const drawer = $('#lecture-drawer').value.trim() || category;
-      generatedDrafts = buildLocalQuestions(notes, Number($('#lecture-count').value), category, drawer);
+      const url = endpoint.endsWith('/generate') ? endpoint : `${endpoint}/generate`;
+      const response = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes, category, drawer, questionCount: Number($('#lecture-count').value) })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || '문제를 만들지 못했어요. 잠시 후 다시 시도해 주세요.');
+      if (!Array.isArray(result.questions) || !result.questions.length) throw new Error('생성된 문제를 확인할 수 없어요. 다시 시도해 주세요.');
+      generatedDrafts = result.questions.map((question, index) => ({
+        ...question, id: `draft-${Date.now()}-${index}`, category, drawer
+      }));
       renderDrafts();
       $('#lecture-input-area').classList.add('hidden');
       $('#generation-results').classList.remove('hidden');
     } catch (error) {
-      alert(error.message || '문제를 추출하지 못했어요.');
+      alert(error.message || '문제를 만들지 못했어요.');
     } finally {
-      button.disabled = false;
-      button.innerHTML = '강의안에서 문제 추출 <span>✦</span>';
+      button.disabled = false; button.innerHTML = 'AI로 문제 만들기 <span>✦</span>';
     }
   }
 
