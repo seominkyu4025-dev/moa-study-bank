@@ -92,7 +92,7 @@
     if(checked){checked=false;selected=null;$('#feedback-slot').innerHTML='';$$('.answer-option').forEach(button=>button.classList.remove('correct','incorrect','selected'));$('#check-answer').innerHTML='정답 확인 <span>✓</span>';return}
     revealPreview=!revealPreview;
     $$('.answer-option').forEach((button,index)=>{button.classList.toggle('selected',!revealPreview&&index===selected);button.classList.toggle('correct',revealPreview&&index===q.answer);button.classList.toggle('incorrect',revealPreview&&selected!==null&&selected!==q.answer&&index===selected)});
-    if(!revealPreview)selected=null;
+    if(!revealPreview){selected=null;$$('.answer-option').forEach(button=>button.classList.remove('selected','correct','incorrect'))}
     $('#feedback-slot').innerHTML=revealPreview?`<div class="answer-feedback good"><b>정답: ${esc(q.options[q.answer])}</b>${q.explanation?`<br>${esc(q.explanation)}`:''}</div>`:'';
   }
   function movePractice(delta){if(view!=='practice')return;const next=sessionIndex+delta;if(next<0){notify('첫 번째 문제예요.');return}if(next>=session.length){renderCompletion();return}sessionIndex=next;renderPractice()}
