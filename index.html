@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f8f5">
   <meta name="description" content="강의안에서 나에게 맞는 문제를 만들고 풀어보세요.">
   <title>모아 — 나만의 문제은행</title>
-  <link rel="stylesheet" href="styles.css?v=ai-2">
+  <link rel="stylesheet" href="styles.css?v=ai-3">
 </head>
 <body>
   <header class="topbar">
@@ -66,7 +66,7 @@
         <label class="field-label">공부 서랍 이름<input id="lecture-drawer" maxlength="80" placeholder="예: 생명과학 2단원 — 세포"><span class="field-hint">이 과목 이름으로 생성 문제를 정리해요.</span></label>
         <label class="field-label">강의안 파일<input id="lecture-file" type="file" multiple accept=".txt,.md,.csv,.html,.htm,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span class="field-hint">여러 파일을 한 번에 선택할 수 있어요. TXT, MD, CSV, HTML, PDF, DOCX 지원</span></label>
         <label class="field-label">또는 내용을 여기에 붙여넣기<textarea id="lecture-text" rows="5" placeholder="강의안의 본문이나 핵심 내용을 붙여넣으세요"></textarea></label>
-        <div class="lecture-controls"><label class="field-label">문제 수<select id="lecture-count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><button id="generate-questions" class="button primary">강의안에서 문제 추출 <span>✦</span></button></div>
+        <div class="lecture-controls"><label class="field-label">문제 수<select id="lecture-count"><option>10</option><option>30</option><option>50</option><option>100</option><option selected>150</option></select></label><button id="generate-questions" class="button primary">강의안에서 문제 추출 <span>✦</span></button></div>
       </div>
       <div id="generation-results" class="generation-results hidden">
         <div class="generation-heading"><div><b id="generation-summary">문제가 생성됐어요!</b><small>추출된 문제를 확인하고 바로 풀어보세요.</small></div><button id="regenerate-questions" type="button" class="text-button">다시 만들기 ↻</button></div>
@@ -76,8 +76,8 @@
     </section>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="config.js?v=ai-2"></script>
-  <script src="app.js?v=ai-2"></script>
+  <script src="config.js?v=ai-3"></script>
+  <script src="app.js?v=ai-3"></script>
 </body>
 </html>
 
