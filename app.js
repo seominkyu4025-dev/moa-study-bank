@@ -137,11 +137,11 @@
     const question = session[sessionIndex];
     $('#practice-progress').textContent = `${sessionIndex + 1} / ${session.length}`;
     $('#progress-bar').style.width = `${sessionIndex / session.length * 100}%`;
-    const letters = ['A', 'B', 'C', 'D'];
+    const optionNumbers = ['1.', '2.', '3.', '4.'];
     $('#practice-card').innerHTML = `
       <span class="practice-category">${esc(question.category)} · ${esc(drawerName(question))}</span>
       <h2>${esc(question.question)}</h2>
-      <div class="answer-list">${question.options.map((option, index) => `<button class="answer-option" data-option="${index}"><span class="option-letter">${letters[index]}</span><span>${esc(option)}</span></button>`).join('')}</div>
+      <div class="answer-list">${question.options.map((option, index) => `<button class="answer-option" data-option="${index}"><span class="option-letter">${optionNumbers[index]}</span><span>${esc(option)}</span></button>`).join('')}</div>
       <div id="feedback-slot"></div>
       <div class="practice-actions"><span class="keyboard-hint"><kbd>Alt+Enter</kbd> 정답 보기/숨기기 · <kbd>Alt+←/→</kbd> 이동</span><button id="check-answer" class="button primary">정답 확인 <span>✓</span></button></div>`;
     $$('.answer-option').forEach(button => button.onclick = () => {
