@@ -1,83 +1,9 @@
 <!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8f5">
-  <meta name="description" content="강의안에서 나에게 맞는 문제를 만들고 풀어보세요.">
-  <title>모아 — 나만의 문제은행</title>
-  <link rel="stylesheet" href="styles.css?v=ai-4">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#home" aria-label="모아 홈"><span class="brand-mark">m</span><span>모아<span class="brand-dot">.</span></span></a>
-    <nav class="top-nav" aria-label="주 메뉴">
-      <button class="nav-link active" data-view="home">대시보드</button>
-      <button class="nav-link" data-view="wrong">오답 노트 <span id="wrong-nav-count" class="nav-count">0</span></button>
-    </nav>
-    <div class="top-actions"><span class="avatar" aria-label="내 학습 공간">나</span></div>
-  </header>
-
-  <main id="app" class="shell">
-    <section id="home-view" class="view">
-      <div class="hero">
-        <div>
-          <p class="eyebrow"><span class="live-dot"></span> MY STUDY SPACE</p>
-          <h1>강의안으로 공부하고,<br><em>내 문제로 기억해요.</em></h1>
-          <p class="hero-copy">공부할 자료를 넣으면 핵심을 이해해 문제를 만들어요.<br class="desktop-only"> 생성된 문제를 바로 풀고, 틀린 문제는 오답 노트에서 다시 봐요.</p>
-          <div class="hero-actions"><button class="button primary" id="generate-hero">강의안 넣고 문제 만들기 <span>✦</span></button><button class="button secondary" id="random-practice">랜덤 문제 풀기 ↗</button></div>
-        </div>
-        <div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-note"><span class="note-pin">✳</span><span class="note-lines"></span><span class="note-lines short"></span><span class="note-check">✓</span></div><span class="spark spark-one">✦</span><span class="spark spark-two">✳</span><div class="art-caption">오늘 배운 것을<br><b>내 것으로 만들기</b></div></div>
-      </div>
-
-      <div class="stats-grid">
-        <article class="stat-card"><span class="stat-icon mint">▤</span><div><p>내 문제</p><strong id="stat-total">0</strong><small>개</small></div><span class="stat-foot">강의안에서 만든 문제</span></article>
-        <article class="stat-card"><span class="stat-icon peach">↗</span><div><p>누적 정답률</p><strong id="stat-rate">—</strong><small id="stat-attempts">아직 풀이 전</small></div><span class="stat-foot">풀수록 정확해져요</span></article>
-        <article class="stat-card"><span class="stat-icon lilac">↻</span><div><p>다시 볼 문제</p><strong id="stat-wrong">0</strong><small>개</small></div><span class="stat-foot">오답 노트에 모아뒀어요</span></article>
-      </div>
-
-      <section class="section-block category-block">
-        <div class="section-heading"><div><p class="eyebrow">WHAT I'M STUDYING</p><h2>내 공부 서랍</h2><p class="drawer-subtitle">공부한 과목과 문제를 모아뒀어요. 서랍을 누르면 바로 풀 수 있어요.</p></div></div>
-        <div id="home-drawer-grid" class="drawer-grid"></div>
-      </section>
-      <footer class="footer-note"><span class="footer-spark">✳</span><span>나만의 지식을 모으는 공간, <b>모아</b></span><button class="text-button" data-view="wrong">오답 노트 열기 →</button></footer>
-    </section>
-
-    <section id="wrong-view" class="view hidden">
-      <div class="page-head"><div><p class="eyebrow">REVIEW & REMEMBER</p><h1>오답 노트</h1><p>문제를 풀다 틀린 문제가 여기에 자동으로 모여요.</p></div><button class="button primary" id="review-wrong">오답 다시 풀기 <span>↗</span></button></div>
-      <div id="wrong-list" class="question-list"></div>
-    </section>
-
-    <section id="practice-view" class="view hidden">
-      <div class="practice-head"><button class="back-button" id="exit-practice">← 대시보드</button><span id="practice-label" class="practice-label">문제 풀기</span><span id="practice-progress" class="practice-progress">1 / 1</span></div>
-      <div class="progress-track"><span id="progress-bar"></span></div>
-      <div id="practice-card" class="practice-card"></div>
-    </section>
-  </main>
-
-  <div id="lecture-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lecture-title">
-    <div class="modal-backdrop" data-close-lecture></div>
-    <section class="modal-panel lecture-panel">
-      <div class="modal-heading"><div><p class="eyebrow">TURN NOTES INTO PRACTICE</p><h2 id="lecture-title">강의안에서 문제 만들기</h2></div><button type="button" class="close-button" data-close-lecture aria-label="닫기">×</button></div>
-      <p class="lecture-intro">강의안에 적힌 용어를 짧게 묻고, 쉬운 설명을 고르는 문제를 만들어요.</p>
-      <p class="field-hint privacy-note">문제 생성 시 강의안 내용이 Vercel API를 거쳐 OpenAI로 전송돼요. 풀이 기록과 저장한 문제는 이 브라우저에만 보관됩니다.</p>
-      <div id="lecture-input-area">
-        <label class="field-label">과목명<input id="lecture-category" maxlength="60" placeholder="예: 생명과학"></label>
-        <label class="field-label">공부 서랍 이름<input id="lecture-drawer" maxlength="80" placeholder="예: 생명과학 2단원 — 세포"><span class="field-hint">이 과목 이름으로 생성 문제를 정리해요.</span></label>
-        <label class="field-label">강의안 파일<input id="lecture-file" type="file" multiple accept=".txt,.md,.csv,.html,.htm,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><span class="field-hint">여러 파일을 한 번에 선택할 수 있어요. TXT, MD, CSV, HTML, PDF, DOCX 지원</span></label>
-        <label class="field-label">또는 내용을 여기에 붙여넣기<textarea id="lecture-text" rows="5" placeholder="강의안의 본문이나 핵심 내용을 붙여넣으세요"></textarea></label>
-        <div class="lecture-controls"><label class="field-label">문제 수<select id="lecture-count"><option>10</option><option>30</option><option>50</option><option>100</option><option selected>150</option></select></label><button id="generate-questions" class="button primary">강의안에서 문제 추출 <span>✦</span></button></div>
-      </div>
-      <div id="generation-results" class="generation-results hidden">
-        <div class="generation-heading"><div><b id="generation-summary">문제가 생성됐어요!</b><small>추출된 문제를 확인하고 바로 풀어보세요.</small></div><button id="regenerate-questions" type="button" class="text-button">다시 만들기 ↻</button></div>
-        <div id="generated-list" class="generated-list"></div>
-        <div class="modal-actions"><button id="cancel-generated" type="button" class="button secondary">취소</button><button id="save-generated" type="button" class="button primary">저장하고 문제 풀러 가기 <span>→</span></button></div>
-      </div>
-    </section>
-  </div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="config.js?v=ai-4"></script>
-  <script src="app.js?v=ai-6"></script>
-</body>
-</html>
-
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8f5"><meta name="description" content="네트워크관리사 2급 랜덤 문제은행"><title>모아 — 네트워크관리사 2급</title><link rel="stylesheet" href="styles.css?v=moa-7"></head>
+<body><header class="topbar"><a class="brand" href="#home"><span class="brand-mark">m</span><span>모아<span class="brand-dot">.</span></span></a><nav class="top-nav"><button class="nav-link active" data-view="home">문제 풀기</button><button class="nav-link" data-view="wrong">오답 노트 <span id="wrong-nav-count" class="nav-count">0</span></button></nav></header>
+<main class="shell"><section id="home-view" class="view"><div class="hero"><p class="eyebrow">NETWORK MANAGER LEVEL 2</p><h1>네트워크관리사 2급<br><em>랜덤 문제은행</em></h1><p class="hero-copy">기출 유형 문제와 새롭게 만든 유사 문제를 무작위로 풀어보세요.</p><div class="hero-actions"><button class="button primary" id="start-random">랜덤 10문제 풀기</button><button class="button secondary" id="start-all">전체 문제 풀기</button></div></div>
+<div class="stats-grid"><article class="stat-card"><p>문제 수</p><strong id="stat-total">0</strong><small>문항</small></article><article class="stat-card"><p>누적 정답률</p><strong id="stat-rate">—</strong><small id="stat-attempts">아직 풀이 전</small></article><article class="stat-card"><p>오답 노트</p><strong id="stat-wrong">0</strong><small>문항</small></article></div>
+<section class="section-block"><div class="section-heading"><div><p class="eyebrow">SUBJECTS</p><h2>과목별 문제 풀기</h2></div></div><div id="subject-grid" class="subject-grid"></div></section><p class="source-note">자체 제작 및 기출 유형 응용 문항입니다. 공식 기출 원문을 그대로 복제한 자료는 아닙니다.</p></section>
+<section id="wrong-view" class="view hidden"><div class="page-head"><div><p class="eyebrow">REVIEW</p><h1>오답 노트</h1><p>틀린 문제를 다시 풀어보세요.</p></div><button class="button primary" id="review-wrong">오답 다시 풀기</button></div><div id="wrong-list" class="question-list"></div></section>
+<section id="practice-view" class="view hidden"><div class="practice-head"><button class="back-button" id="exit-practice">← 목록으로</button><span id="practice-label" class="practice-label">랜덤 문제</span><span id="practice-progress" class="practice-progress">1 / 10</span></div><div class="progress-track"><span id="progress-bar"></span></div><div id="practice-card" class="practice-card"></div></section></main><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="question-bank.js?v=moa-7"></script><script src="app.js?v=moa-7"></script></body></html>
