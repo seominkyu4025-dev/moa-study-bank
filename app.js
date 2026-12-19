@@ -122,9 +122,19 @@
     save(); updateHeader();
   }
 
+  function shuffleQuestions(questions) {
+    const shuffled = [...questions];
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }
+
   function startPractice(questions, label = '문제 풀기') {
     if (!questions.length) { notify('풀 문제가 아직 없어요.'); return; }
-    session = questions;
+    // 한 번의 풀이 세션 안에서는 중복 없이 모든 문제를 무작위 순서로 출제합니다.
+    session = shuffleQuestions(questions);
     sessionIndex = 0;
     score = 0;
     $('#practice-label').textContent = label;
