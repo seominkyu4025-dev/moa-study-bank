@@ -334,6 +334,13 @@
   }
 
   $('#generate-hero').onclick = openLecture;
+  $('#random-practice').onclick = () => {
+    if (!state.questions.length) {
+      notify('먼저 문제를 등록해 주세요.');
+      return;
+    }
+    startPractice(state.questions, '전체 랜덤 문제');
+  };
   $('#generate-questions').onclick = generateFromNotes;
   $('#save-generated').onclick = saveAndPractice;
   $('#regenerate-questions').onclick = () => {
